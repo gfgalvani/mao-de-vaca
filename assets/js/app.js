@@ -633,3 +633,48 @@ document.addEventListener("change", (e) => {
   }
 });
 render();
+
+// --- Aplicativo instalável (PWA) ---
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+(function installHint() {
+  const hint = $("#install-hint");
+  if (!hint) return;
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (standalone || localStorage.getItem("maoDeVaca.installHintDismissed"))
+    return;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferredPrompt = null;
+  const show = (html, onAction) => {
+    hint.innerHTML = html;
+    hint.hidden = false;
+    hint.querySelector("[data-dismiss]").addEventListener("click", () => {
+      localStorage.setItem("maoDeVaca.installHintDismissed", "1");
+      hint.hidden = true;
+    });
+    const action = hint.querySelector("[data-install]");
+    if (action && onAction) action.addEventListener("click", onAction);
+  };
+  if (isIOS) {
+    show(
+      '<div><b>Usar como aplicativo</b>Toque em Compartilhar e depois em \u201cAdicionar \u00e0 Tela de In\u00edcio\u201d. Antes, exporte um backup aqui no Safari e importe no aplicativo, porque os dados n\u00e3o passam automaticamente.</div><button type="button" data-dismiss>Entendi</button>',
+    );
+  }
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    show(
+      '<div><b>Usar como aplicativo</b>Instale o M\u00e3o de Vaca na tela inicial para abrir em tela cheia e offline.</div><button type="button" data-install>Instalar</button><button type="button" data-dismiss>Agora n\u00e3o</button>',
+      async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        hint.hidden = true;
+      },
+    );
+  });
+})();

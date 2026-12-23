@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#173c2b"/>
+  <circle cx="256" cy="226" r="104" fill="#f2c94c"/>
+  <circle cx="256" cy="226" r="84" fill="none" stroke="#d9a92f" stroke-width="9"/>
+  <text x="256" y="266" text-anchor="middle" font-family="-apple-system, Arial, sans-serif" font-size="104" font-weight="800" fill="#173c2b">R$</text>
+  <text x="256" y="408" text-anchor="middle" font-family="-apple-system, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="6" fill="#ffffff">MV</text>
+</svg>
