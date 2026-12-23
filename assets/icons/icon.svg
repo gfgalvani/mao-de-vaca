@@ -1,7 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#173c2b"/>
-  <circle cx="256" cy="218" r="118" fill="#f2c94c"/>
-  <circle cx="256" cy="218" r="96" fill="none" stroke="#d9a92f" stroke-width="10"/>
-  <text x="256" y="262" text-anchor="middle" font-family="-apple-system, Arial, sans-serif" font-size="118" font-weight="800" fill="#173c2b">R$</text>
-  <text x="256" y="420" text-anchor="middle" font-family="-apple-system, Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="6" fill="#ffffff">MV</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e7d52"/>
+      <stop offset="1" stop-color="#143626"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- chifres -->
+  <path d="M132 142c-30-34-76-34-96-2 30 22 70 20 96 2z" fill="#f3d9a4"/>
+  <path d="M326 132c26-38 74-42 96-12-28 24-68 26-96 12z" fill="#f3d9a4"/>
+  <!-- orelhas -->
+  <ellipse cx="92" cy="196" rx="58" ry="36" transform="rotate(-24 92 196)" fill="#ffffff"/>
+  <ellipse cx="96" cy="198" rx="34" ry="19" transform="rotate(-24 96 198)" fill="#f7a8b8"/>
+  <ellipse cx="364" cy="186" rx="58" ry="36" transform="rotate(24 364 186)" fill="#ffffff"/>
+  <ellipse cx="360" cy="188" rx="34" ry="19" transform="rotate(24 360 188)" fill="#f7a8b8"/>
+  <!-- cabeça -->
+  <ellipse cx="228" cy="262" rx="152" ry="158" fill="#ffffff"/>
+  <!-- manchas -->
+  <path d="M110 170c34-34 96-30 104 6 7 32-28 52-62 48-40-5-66-26-42-54z" fill="#263238"/>
+  <path d="M322 300c30-8 56 14 52 42-4 30-40 42-64 28-26-15-18-60 12-70z" fill="#263238"/>
+  <!-- topete -->
+  <path d="M176 122c10-30 44-44 66-28 24-14 56 2 60 30-24-12-38-6-52 8-14-16-30-20-48-8-8-10-16-10-26-2z" fill="#263238"/>
+  <!-- olhos felizes -->
+  <path d="M138 252c12-16 36-16 48 0" fill="none" stroke="#263238" stroke-width="13" stroke-linecap="round"/>
+  <path d="M272 252c12-16 36-16 48 0" fill="none" stroke="#263238" stroke-width="13" stroke-linecap="round"/>
+  <!-- bochechas -->
+  <ellipse cx="128" cy="308" rx="24" ry="14" fill="#f7a8b8" opacity=".75"/>
+  <ellipse cx="330" cy="308" rx="24" ry="14" fill="#f7a8b8" opacity=".75"/>
+  <!-- focinho -->
+  <ellipse cx="229" cy="348" rx="96" ry="68" fill="#f9c5d1"/>
+  <ellipse cx="192" cy="340" rx="15" ry="21" transform="rotate(-14 192 340)" fill="#c25e76"/>
+  <ellipse cx="266" cy="340" rx="15" ry="21" transform="rotate(14 266 340)" fill="#c25e76"/>
+  <path d="M196 382c18 18 48 18 66 0" fill="none" stroke="#a34a60" stroke-width="10" stroke-linecap="round"/>
+  <!-- braço com joia -->
+  <path d="M340 404c36 8 66-2 84-28l22 30c-18 44-58 68-106 62z" fill="#ffffff"/>
+  <g stroke="#263238" stroke-width="9" stroke-linejoin="round">
+    <path d="M416 344c-8-52 2-96 28-96 24 0 34 34 26 74l-4 22z" fill="#ffffff"/>
+    <rect x="394" y="330" width="92" height="92" rx="28" fill="#ffffff"/>
+  </g>
+  <path d="M404 362h72M404 390h72" stroke="#d7dee2" stroke-width="8" stroke-linecap="round"/>
+  <path d="M448 330c6 10 6 20 2 30" fill="none" stroke="#d7dee2" stroke-width="7" stroke-linecap="round"/>
+  <!-- moeda -->
+  <circle cx="92" cy="424" r="42" fill="#f2c94c"/>
+  <circle cx="92" cy="424" r="32" fill="none" stroke="#d9a92f" stroke-width="6"/>
+  <text x="92" y="440" text-anchor="middle" font-family="Arial, sans-serif" font-size="38" font-weight="800" fill="#7a5b00">R$</text>
 </svg>
