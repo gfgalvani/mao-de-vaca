@@ -1,15 +1,15 @@
 // Cache do app shell para abrir offline depois da primeira visita.
 // Estratégia: stale-while-revalidate — responde do cache e atualiza em
 // segundo plano, para um deploy novo não ficar preso numa versão antiga.
-const CACHE = "mao-de-vaca-v1";
+const CACHE = "mao-de-vaca-v3";
 const ASSETS = [
   ".",
   "index.html",
   "manifest.webmanifest",
   "assets/css/styles.css",
   "assets/js/app.js",
-  "assets/icons/icon.svg",
-  "assets/icons/maskable.svg",
+  "assets/icons/icon.svg?v=3",
+  "assets/icons/maskable.svg?v=3",
 ];
 
 self.addEventListener("install", (event) => {
