@@ -1,6 +1,119 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173c2b"><title>Mão de Vaca</title><link rel="stylesheet" href="assets/css/styles.css"><script defer src="assets/js/app.js"></script></head>
-<body><header><a class="brand" href="#"><span class="logo">MV</span><span><b>Mão de Vaca</b><small>Finanças da família</small></span></a><button class="primary" id="add">＋ Lançar</button></header>
-<div class="layout"><nav id="nav"><button class="active" data-page="home">Visão geral</button><button data-page="entries">Lançamentos</button><button data-page="categories">Categorias</button><button data-page="cards">Cartões</button><button data-page="budgets">Orçamentos</button></nav>
-<main id="view"><div class="heading"><div><small>RESUMO FINANCEIRO</small><h1>Visão geral</h1><p>Acompanhe o movimento financeiro da família.</p></div><label>Período <input id="month" type="month"></label></div><section id="summary" class="metrics"></section><section class="panel"><h2>Últimos lançamentos</h2><div id="recent"></div></section><section class="panel"><h2>Despesas por categoria</h2><div id="breakdown"></div></section></main></div>
-<dialog id="modal"><form id="form"><div class="modalhead"><h2 id="modal-title">Novo lançamento</h2><button type="button" id="close" class="close">×</button></div><input id="id" type="hidden"><label>Tipo<select id="type"><option value="expense">Despesa</option><option value="income">Receita</option></select></label><label>Descrição<input id="description" required maxlength="90" placeholder="Ex.: supermercado"></label><div class="two"><label>Valor (R$)<input id="amount" type="number" min=".01" step=".01" required></label><label>Data<input id="date" type="date" required></label></div><label>Categoria<select id="category"></select></label><label>Responsável<input id="responsible" placeholder="Ex.: Família"></label><label>Pagamento<select id="payment"><option>Pix</option><option>Dinheiro</option><option>Débito</option><option>Crédito</option><option>Transferência</option><option>Boleto</option><option>Outro</option></select></label><label id="card-wrap" style="display:none">Cartão de crédito<select id="card-id"></select></label><div class="actions"><button type="button" id="cancel">Cancelar</button><button class="primary" type="submit">Salvar lançamento</button></div></form></dialog><div id="toast" role="status"></div></body></html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#173c2b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mão de Vaca" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Mão de Vaca</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script defer src="assets/js/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#"
+        ><span class="logo">MV</span
+        ><span><b>Mão de Vaca</b><small>Finanças da família</small></span></a
+      ><button class="primary" id="add">＋ Lançar</button>
+    </header>
+    <div class="layout">
+      <nav id="nav">
+        <button class="active" data-page="home">Visão geral</button
+        ><button data-page="entries">Lançamentos</button
+        ><button data-page="categories">Categorias</button
+        ><button data-page="cards">Cartões</button
+        ><button data-page="budgets">Orçamentos</button>
+      </nav>
+      <main id="view">
+        <div class="heading">
+          <div>
+            <small>RESUMO FINANCEIRO</small>
+            <h1>Visão geral</h1>
+            <p>Acompanhe o movimento financeiro da família.</p>
+          </div>
+          <label>Período <input id="month" type="month" /></label>
+        </div>
+        <section id="summary" class="metrics"></section>
+        <section class="panel">
+          <h2>Últimos lançamentos</h2>
+          <div id="recent"></div>
+        </section>
+        <section class="panel">
+          <h2>Despesas por categoria</h2>
+          <div id="breakdown"></div>
+        </section>
+      </main>
+    </div>
+    <dialog id="modal">
+      <form id="form">
+        <div class="modalhead">
+          <h2 id="modal-title">Novo lançamento</h2>
+          <button type="button" id="close" class="close" aria-label="Fechar">
+            ×
+          </button>
+        </div>
+        <input id="id" type="hidden" /><label
+          >Tipo<select id="type">
+            <option value="expense">Despesa</option>
+            <option value="income">Receita</option>
+          </select></label
+        ><label
+          >Descrição<input
+            id="description"
+            required
+            maxlength="90"
+            placeholder="Ex.: supermercado"
+        /></label>
+        <div class="two">
+          <label
+            >Valor (R$)<input
+              id="amount"
+              type="number"
+              min=".01"
+              step=".01"
+              required /></label
+          ><label>Data<input id="date" type="date" required /></label>
+        </div>
+        <label>Categoria<select id="category"></select></label
+        ><label
+          >Responsável<input
+            id="responsible"
+            placeholder="Ex.: Família" /></label
+        ><label
+          >Pagamento<select id="payment">
+            <option>Pix</option>
+            <option>Dinheiro</option>
+            <option>Débito</option>
+            <option>Crédito</option>
+            <option>Transferência</option>
+            <option>Boleto</option>
+            <option>Outro</option>
+          </select></label
+        ><label id="card-wrap" style="display: none"
+          >Cartão de crédito<select id="card-id"></select
+        ></label>
+        <div class="actions">
+          <button type="button" id="cancel">Cancelar</button
+          ><button class="primary" type="submit">Salvar lançamento</button>
+        </div>
+      </form>
+    </dialog>
+    <input
+      id="import-file"
+      type="file"
+      accept="application/json,.json"
+      hidden
+    />
+    <div id="install-hint" hidden></div>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
