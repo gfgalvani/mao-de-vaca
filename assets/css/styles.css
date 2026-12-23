@@ -38,11 +38,12 @@ header {
   color: inherit;
 }
 .logo {
-  background: var(--green);
-  color: white;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
-  padding: 11px;
-  font-weight: 800;
+  object-fit: cover;
+  display: block;
+  flex: none;
 }
 .brand b,
 .brand small {

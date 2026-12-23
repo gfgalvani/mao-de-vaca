@@ -1,7 +1,7 @@
 // Cache do app shell para abrir offline depois da primeira visita.
 // Estratégia: stale-while-revalidate — responde do cache e atualiza em
 // segundo plano, para um deploy novo não ficar preso numa versão antiga.
-const CACHE = "mao-de-vaca-v4";
+const CACHE = "mao-de-vaca-v5";
 const ASSETS = [
   ".",
   "index.html",
