@@ -15,7 +15,14 @@ const KEY = "maoDeVaca.v1",
     income: ["Salário", "Renda extra", "Investimentos", "Reembolso", "Outros"],
   };
 const $ = (s) => document.querySelector(s),
-  today = () => new Date().toISOString().slice(0, 10),
+  // Data local (não UTC): à noite no Brasil, toISOString() já vira o dia.
+  today = () => {
+    const d = new Date(),
+      pad = (n) => String(n).padStart(2, "0");
+    return (
+      d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+    );
+  },
   monthNow = () => today().slice(0, 7),
   brl = (n) =>
     new Intl.NumberFormat("pt-BR", {
@@ -34,18 +41,123 @@ const $ = (s) => document.querySelector(s),
           "'": "&#39;",
         })[c],
     );
+const roundMoney = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+// Aceita "1.000,50", "1000,50", "1000.50" e "1.000" (milhar).
+function parseMoney(raw) {
+  let text = String(raw ?? "")
+    .trim()
+    .replace(/R\$/g, "")
+    .replace(/\s/g, "");
+  if (text.includes(",")) text = text.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(text)) text = text.replace(/\./g, "");
+  const value = Number(text);
+  return Number.isFinite(value) ? roundMoney(value) : NaN;
+}
+function cleanCategories(value, fallback) {
+  if (!Array.isArray(value)) return structuredClone(fallback);
+  const clean = [
+    ...new Set(
+      value
+        .filter((c) => typeof c === "string" && c.trim())
+        .map((c) => c.trim()),
+    ),
+  ];
+  return clean.length ? clean : structuredClone(fallback);
+}
+const isValidDate = (value) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(value + "T12:00:00"));
+// Normaliza dados vindos do localStorage ou de um backup importado.
+// Registros inválidos são descartados em vez de quebrar a tela.
+function normalizeState(raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const transactions = (
+    Array.isArray(source.transactions) ? source.transactions : []
+  )
+    .filter(
+      (t) =>
+        t &&
+        typeof t === "object" &&
+        (t.type === "income" || t.type === "expense") &&
+        typeof t.description === "string" &&
+        t.description.trim() &&
+        Number.isFinite(Number(t.amount)) &&
+        Number(t.amount) > 0 &&
+        isValidDate(t.date),
+    )
+    .map((t) => ({
+      id: typeof t.id === "string" && t.id ? t.id : crypto.randomUUID(),
+      type: t.type,
+      description: t.description.trim(),
+      amount: roundMoney(Number(t.amount)),
+      date: t.date,
+      category:
+        typeof t.category === "string" && t.category.trim()
+          ? t.category.trim()
+          : "Outros",
+      responsible: typeof t.responsible === "string" ? t.responsible : "",
+      payment: typeof t.payment === "string" ? t.payment : "Pix",
+      cardId: typeof t.cardId === "string" ? t.cardId : "",
+    }));
+  const cards = (Array.isArray(source.cards) ? source.cards : [])
+    .filter(
+      (c) =>
+        c &&
+        typeof c === "object" &&
+        typeof c.name === "string" &&
+        c.name.trim() &&
+        /^\d{4}$/.test(String(c.last4 ?? "")) &&
+        Number.isFinite(Number(c.limit)) &&
+        Number(c.limit) > 0 &&
+        Number.isInteger(Number(c.closeDay)) &&
+        Number(c.closeDay) >= 1 &&
+        Number(c.closeDay) <= 31 &&
+        Number.isInteger(Number(c.dueDay)) &&
+        Number(c.dueDay) >= 1 &&
+        Number(c.dueDay) <= 31,
+    )
+    .map((c) => ({
+      id: typeof c.id === "string" && c.id ? c.id : crypto.randomUUID(),
+      name: c.name.trim(),
+      bank: typeof c.bank === "string" ? c.bank : "",
+      holder: typeof c.holder === "string" ? c.holder : "",
+      last4: String(c.last4),
+      limit: roundMoney(Number(c.limit)),
+      closeDay: Number(c.closeDay),
+      dueDay: Number(c.dueDay),
+    }));
+  const rawCategories =
+    source.categories && typeof source.categories === "object"
+      ? source.categories
+      : {};
+  return {
+    transactions,
+    cards,
+    categories: {
+      expense: cleanCategories(rawCategories.expense, defaults.expense),
+      income: cleanCategories(rawCategories.income, defaults.income),
+    },
+  };
+}
 let state;
 try {
-  state = JSON.parse(localStorage.getItem(KEY));
-} catch {}
-if (!state || !Array.isArray(state.transactions))
-  state = { transactions: [], categories: structuredClone(defaults) };
-state.categories ||= structuredClone(defaults);
-state.cards ||= [];
+  state = normalizeState(JSON.parse(localStorage.getItem(KEY)));
+} catch {
+  state = normalizeState(null);
+}
 let month = monthNow(),
-  page = "home";
+  page = "home",
+  entryKind = "all",
+  entryCategory = "all";
 function save() {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    notify("Não foi possível salvar neste navegador. Exporte um backup.");
+    return false;
+  }
 }
 function list() {
   return state.transactions.filter((t) => t.date.startsWith(month));
@@ -103,9 +215,9 @@ function rows(items, actions = true) {
         "</span>" +
         (actions
           ? '<div class="entry-actions"><button data-edit="' +
-            t.id +
+            safe(t.id) +
             '">Editar</button> <button data-del="' +
-            t.id +
+            safe(t.id) +
             '">Excluir</button></div>'
           : "") +
         "</div>",
@@ -152,7 +264,16 @@ function dashboard() {
           )
           .join("")
       : '<div class="empty">Sem despesas neste mês.</div>') +
-    "</section>";
+    '</section><section class="panel"><h2>Backup dos dados</h2><p style="color:var(--muted);font-size:13px;margin:0 0 12px">Os dados ficam só neste navegador. Exporte um backup para não perder os lançamentos ao trocar de aparelho ou limpar o navegador.</p><button class="quiet" data-export>Exportar backup</button> <button class="quiet" data-import>Importar backup</button></section>';
+}
+function filteredEntries() {
+  return list()
+    .filter(
+      (t) =>
+        (entryKind === "all" || t.type === entryKind) &&
+        (entryCategory === "all" || t.category === entryCategory),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 function entries() {
   let cats = [
@@ -164,10 +285,27 @@ function entries() {
       "Lançamentos",
       "Consulte, edite e organize suas receitas e despesas.",
     ) +
-    '<section class="panel"><div class="filters"><select id="kind"><option value="all">Todos os tipos</option><option value="income">Receitas</option><option value="expense">Despesas</option></select><select id="cat"><option value="all">Todas as categorias</option>' +
-    cats.map((c) => "<option>" + safe(c) + "</option>").join("") +
+    '<section class="panel"><div class="filters"><select id="kind"><option value="all"' +
+    (entryKind === "all" ? " selected" : "") +
+    '>Todos os tipos</option><option value="income"' +
+    (entryKind === "income" ? " selected" : "") +
+    '>Receitas</option><option value="expense"' +
+    (entryKind === "expense" ? " selected" : "") +
+    '>Despesas</option></select><select id="cat"><option value="all"' +
+    (entryCategory === "all" ? " selected" : "") +
+    ">Todas as categorias</option>" +
+    cats
+      .map(
+        (c) =>
+          "<option" +
+          (entryCategory === c ? " selected" : "") +
+          ">" +
+          safe(c) +
+          "</option>",
+      )
+      .join("") +
     '</select></div><div id="entries">' +
-    rows(list().sort((a, b) => b.date.localeCompare(a.date))) +
+    rows(filteredEntries()) +
     "</div></section>";
 }
 function categories() {
@@ -218,8 +356,8 @@ function cards() {
         " · final " +
         safe(c.last4) +
         '</small></div><button data-delcard="' +
-        c.id +
-        '">Excluir</button></div><div class="barrow" style="grid-template-columns:1fr auto"><span>Limite utilizado</span><b>' +
+        safe(c.id) +
+        '">Excluir</button></div><div class="barrow" style="grid-template-columns:1fr auto"><span>Total de despesas no cartão</span><b>' +
         brl(used) +
         " / " +
         brl(c.limit) +
@@ -228,9 +366,9 @@ function cards() {
         '%"></i></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)"><span>Disponível: ' +
         brl(available) +
         "</span><span>Fecha dia " +
-        c.closeDay +
+        safe(c.closeDay) +
         " · vence dia " +
-        c.dueDay +
+        safe(c.dueDay) +
         "</span></div></article>"
       );
     })
@@ -270,7 +408,7 @@ function cardOptions(selected) {
     .map(
       (c) =>
         '<option value="' +
-        c.id +
+        safe(c.id) +
         '">' +
         safe(c.name) +
         " · " +
@@ -330,7 +468,7 @@ $("#form").addEventListener("submit", (e) => {
       id: id || crypto.randomUUID(),
       type: $("#type").value,
       description: $("#description").value.trim(),
-      amount: Number($("#amount").value),
+      amount: roundMoney(Number($("#amount").value)),
       date: $("#date").value,
       category: $("#category").value,
       responsible: $("#responsible").value.trim(),
@@ -340,7 +478,7 @@ $("#form").addEventListener("submit", (e) => {
           ? $("#card-id").value || ""
           : "",
     };
-  if (t.payment === "Crédito" && !t.cardId) {
+  if (t.type === "expense" && t.payment === "Crédito" && !t.cardId) {
     notify("Cadastre e selecione um cartão para esta despesa.");
     return;
   }
@@ -356,12 +494,31 @@ $("#form").addEventListener("submit", (e) => {
   state.transactions = id
     ? state.transactions.map((x) => (x.id === id ? t : x))
     : [...state.transactions, t];
-  save();
+  // Se salvar falhar, uma nova tentativa edita este lançamento em vez de duplicar.
+  $("#id").value = t.id;
+  if (!save()) return;
   $("#modal").close();
   render();
   notify("Lançamento salvo.");
 });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-export]")) {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {
+        type: "application/json",
+      }),
+      url = URL.createObjectURL(blob),
+      link = document.createElement("a");
+    link.href = url;
+    link.download = "mao-de-vaca-backup-" + today() + ".json";
+    link.click();
+    URL.revokeObjectURL(url);
+    notify("Backup exportado.");
+    return;
+  }
+  if (e.target.closest("[data-import]")) {
+    $("#import-file").click();
+    return;
+  }
   let p = e.target.closest("[data-page]");
   if (p) go(p.dataset.page);
   let edit = e.target.closest("[data-edit]");
@@ -389,9 +546,7 @@ document.addEventListener("click", (e) => {
       return notify("Informe exatamente quatro números nos últimos dígitos.");
     let limitRaw = prompt("Limite total (R$)");
     if (limitRaw === null) return;
-    let limit = Number(
-      String(limitRaw).trim().replace(/\./g, "").replace(",", "."),
-    );
+    let limit = parseMoney(limitRaw);
     if (!Number.isFinite(limit) || limit <= 0)
       return notify("Informe um limite válido, maior que zero.");
     let closeDay = Number(prompt("Dia de fechamento (1 a 31)"));
@@ -443,16 +598,38 @@ document.addEventListener("click", (e) => {
 $("#add").addEventListener("click", () => openForm());
 $("#close").addEventListener("click", () => $("#modal").close());
 $("#cancel").addEventListener("click", () => $("#modal").close());
+$("#import-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const imported = normalizeState(JSON.parse(await file.text()));
+    if (
+      !confirm(
+        "Importar " +
+          imported.transactions.length +
+          " lançamento(s) e substituir os dados atuais deste navegador?",
+      )
+    )
+      return;
+    const previous = state;
+    state = imported;
+    if (!save()) {
+      state = previous;
+      render();
+      return;
+    }
+    render();
+    notify("Backup importado.");
+  } catch {
+    notify("Não foi possível ler esse arquivo de backup.");
+  }
+});
 document.addEventListener("change", (e) => {
   if (e.target.matches("#kind,#cat")) {
-    let items =
-      list().filter(
-        (t) => $("#kind").value === "all" || t.type === $("#kind").value,
-      ) &&
-      ($("#cat").value === "all" || t.category === $("#cat").value);
-    $("#entries").innerHTML = rows(
-      items.sort((a, b) => b.date.localeCompare(a.date)),
-    );
+    entryKind = $("#kind").value;
+    entryCategory = $("#cat").value;
+    $("#entries").innerHTML = rows(filteredEntries());
   }
 });
 render();

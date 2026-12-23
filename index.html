@@ -47,7 +47,9 @@
       <form id="form">
         <div class="modalhead">
           <h2 id="modal-title">Novo lançamento</h2>
-          <button type="button" id="close" class="close">×</button>
+          <button type="button" id="close" class="close" aria-label="Fechar">
+            ×
+          </button>
         </div>
         <input id="id" type="hidden" /><label
           >Tipo<select id="type">
@@ -95,6 +97,12 @@
         </div>
       </form>
     </dialog>
+    <input
+      id="import-file"
+      type="file"
+      accept="application/json,.json"
+      hidden
+    />
     <div id="toast" role="status"></div>
   </body>
 </html>
